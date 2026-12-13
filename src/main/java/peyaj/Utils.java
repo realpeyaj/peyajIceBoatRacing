@@ -115,7 +115,7 @@ public class Utils {
         return t;
     }
 
-    // BOAT SPAWNING (Paper 1.21+ / 26.2 / 26.3 compatible)
+    // BOAT SPAWNING (Paper 1.21+ - 26.4 compatible)
     private static final java.util.List<org.bukkit.entity.EntityType> BOAT_TYPES = new java.util.ArrayList<>();
 
     static {
@@ -145,7 +145,8 @@ public class Utils {
         return mat == org.bukkit.Material.ICE
                 || mat == org.bukkit.Material.PACKED_ICE
                 || mat == org.bukkit.Material.BLUE_ICE
-                || mat == org.bukkit.Material.FROSTED_ICE;
+                || mat == org.bukkit.Material.FROSTED_ICE
+                || mat.name().equals("BRITTLE_ICE");
     }
 
     // TIME FORMATTING (Zero-allocation string building)
@@ -221,45 +222,64 @@ public class Utils {
             return;
         Location loc = boat.getLocation().clone().add(0, 0.3, 0);
 
-        switch (trail) {
-            case RAINBOW -> {
-                // Rainbow uses colored dust
-                float hue = (System.currentTimeMillis() % 3000) / 3000f;
-                java.awt.Color awtColor = java.awt.Color.getHSBColor(hue, 1f, 1f);
-                Color color = Color.fromRGB(awtColor.getRed(), awtColor.getGreen(), awtColor.getBlue());
-                p.getWorld().spawnParticle(Particle.DUST, loc, 3, 0.2, 0.1, 0.2, 0,
-                        new Particle.DustOptions(color, 1.2f));
+        try {
+            switch (trail) {
+                case RAINBOW -> {
+                    // Rainbow uses colored dust
+                    float hue = (System.currentTimeMillis() % 3000) / 3000f;
+                    java.awt.Color awtColor = java.awt.Color.getHSBColor(hue, 1f, 1f);
+                    Color color = Color.fromRGB(awtColor.getRed(), awtColor.getGreen(), awtColor.getBlue());
+                    p.getWorld().spawnParticle(Particle.DUST, loc, 3, 0.2, 0.1, 0.2, 0,
+                            new Particle.DustOptions(color, 1.2f));
+                }
+                case ELECTRIC -> {
+                    p.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, loc, 3, 0.3, 0.2, 0.3, 0.05);
+                }
+                case SCULK -> {
+                    if (Particle.SCULK_CHARGE_POP.getDataType() == Float.class) {
+                        p.getWorld().spawnParticle(Particle.SCULK_CHARGE_POP, loc, 2, 0.2, 0.1, 0.2, 0, 0.0f);
+                    } else {
+                        p.getWorld().spawnParticle(Particle.SCULK_CHARGE_POP, loc, 2, 0.2, 0.1, 0.2, 0);
+                    }
+                }
+                case HONEY -> {
+                    p.getWorld().spawnParticle(Particle.DRIPPING_HONEY, loc.add(0, 0.5, 0), 2, 0.3, 0.1, 0.3, 0);
+                }
+                case LAVA -> {
+                    p.getWorld().spawnParticle(Particle.DRIPPING_LAVA, loc.add(0, 0.5, 0), 2, 0.3, 0.1, 0.3, 0);
+                    p.getWorld().spawnParticle(Particle.LAVA, loc, 1, 0.2, 0.1, 0.2, 0);
+                }
+                case CHERRY -> {
+                    p.getWorld().spawnParticle(Particle.CHERRY_LEAVES, loc.add(0, 0.5, 0), 4, 0.3, 0.2, 0.3, 0.02);
+                }
+                case SNOW -> {
+                    p.getWorld().spawnParticle(Particle.SNOWFLAKE, loc.add(0, 0.5, 0), 4, 0.3, 0.3, 0.3, 0.02);
+                }
+                case WATER -> {
+                    p.getWorld().spawnParticle(Particle.FALLING_WATER, loc.add(0, 0.5, 0), 3, 0.2, 0.1, 0.2, 0);
+                    p.getWorld().spawnParticle(Particle.SPLASH, loc, 2, 0.3, 0.1, 0.3, 0.1);
+                }
+                case SOUL_FIRE -> {
+                    p.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, loc, 3, 0.2, 0.1, 0.2, 0.02);
+                }
+                case ENDER -> {
+                    if (Particle.DRAGON_BREATH.getDataType() == Float.class) {
+                        p.getWorld().spawnParticle(Particle.DRAGON_BREATH, loc, 3, 0.2, 0.1, 0.2, 0.02, 1.0f);
+                    } else {
+                        p.getWorld().spawnParticle(Particle.DRAGON_BREATH, loc, 3, 0.2, 0.1, 0.2, 0.02);
+                    }
+                }
+                default -> {
+                    // Standard particle trails
+                    if (trail.particle.getDataType() == Float.class) {
+                        p.getWorld().spawnParticle(trail.particle, loc, 3, 0.2, 0.1, 0.2, 0.02, 1.0f);
+                    } else {
+                        p.getWorld().spawnParticle(trail.particle, loc, 3, 0.2, 0.1, 0.2, 0.02);
+                    }
+                }
             }
-            case ELECTRIC -> {
-                p.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, loc, 3, 0.3, 0.2, 0.3, 0.05);
-            }
-            case SCULK -> {
-                p.getWorld().spawnParticle(Particle.SCULK_CHARGE_POP, loc, 2, 0.2, 0.1, 0.2, 0);
-            }
-            case HONEY -> {
-                p.getWorld().spawnParticle(Particle.DRIPPING_HONEY, loc.add(0, 0.5, 0), 2, 0.3, 0.1, 0.3, 0);
-            }
-            case LAVA -> {
-                p.getWorld().spawnParticle(Particle.DRIPPING_LAVA, loc.add(0, 0.5, 0), 2, 0.3, 0.1, 0.3, 0);
-                p.getWorld().spawnParticle(Particle.LAVA, loc, 1, 0.2, 0.1, 0.2, 0);
-            }
-            case CHERRY -> {
-                p.getWorld().spawnParticle(Particle.CHERRY_LEAVES, loc.add(0, 0.5, 0), 4, 0.3, 0.2, 0.3, 0.02);
-            }
-            case SNOW -> {
-                p.getWorld().spawnParticle(Particle.SNOWFLAKE, loc.add(0, 0.5, 0), 4, 0.3, 0.3, 0.3, 0.02);
-            }
-            case WATER -> {
-                p.getWorld().spawnParticle(Particle.FALLING_WATER, loc.add(0, 0.5, 0), 3, 0.2, 0.1, 0.2, 0);
-                p.getWorld().spawnParticle(Particle.SPLASH, loc, 2, 0.3, 0.1, 0.3, 0.1);
-            }
-            case SOUL_FIRE -> {
-                p.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, loc, 3, 0.2, 0.1, 0.2, 0.02);
-            }
-            default -> {
-                // Standard particle trails
-                p.getWorld().spawnParticle(trail.particle, loc, 3, 0.2, 0.1, 0.2, 0.02);
-            }
+        } catch (Throwable ignored) {
+            // Cosmetic particle effects must never crash tick execution
         }
     }
 }

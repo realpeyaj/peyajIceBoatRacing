@@ -5,3 +5,4 @@ target/
 .agent/
 Test.java
 effective-pom
+graphify-out/

@@ -35,6 +35,7 @@ public class RaceListener implements Listener {
 
     private final IceBoatRacing plugin;
     private final java.util.Map<UUID, Double> boatMomentum = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<UUID, Integer> climbStuckTicks = new java.util.concurrent.ConcurrentHashMap<>();
 
     public RaceListener(IceBoatRacing plugin) {
         this.plugin = plugin;
@@ -148,8 +149,10 @@ public class RaceListener implements Listener {
     @EventHandler
     public void onPlayerTeleport(org.bukkit.event.player.PlayerTeleportEvent e) {
         if (plugin.isRacer(e.getPlayer().getUniqueId())) {
-            if (e.getCause() == org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.ENDER_PEARL ||
-                    e.getCause() == org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.CHORUS_FRUIT) {
+            org.bukkit.event.player.PlayerTeleportEvent.TeleportCause cause = e.getCause();
+            if (cause == org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.ENDER_PEARL ||
+                    cause.name().equals("CHORUS_FRUIT") ||
+                    cause.name().equals("CONSUMABLE_EFFECT")) {
                 e.setCancelled(true);
             }
         }
@@ -233,6 +236,11 @@ public class RaceListener implements Listener {
             return;
         }
 
+        // Custom boat mechanics (staircase gliding, step height, momentum tracking) strictly apply during active race matches on race boats
+        if (arena == null || arena.getState() != RaceState.ACTIVE || !plugin.isRaceBoat(boat)) {
+            return;
+        }
+
         // Ensure step height is set for Paper native smooth stepping
         try {
             boat.getClass().getMethod("setStepHeight", float.class).invoke(boat, 1.25f);
@@ -253,15 +261,25 @@ public class RaceListener implements Listener {
         if (speed < 0.02 && moveDist < 0.0001)
             return;
 
-        Vector direction = boat.getLocation().getDirection().setY(0);
-        if (direction.lengthSquared() < 0.0001)
-            return;
-        direction.normalize();
+        // Determine forward direction: prefer actual motion vector over facing when moving
+        Vector moveVec = to.toVector().subtract(from.toVector()).setY(0);
+        Vector direction;
+        if (moveVec.lengthSquared() > 0.0004) {
+            direction = moveVec.normalize();
+        } else {
+            direction = boat.getLocation().getDirection().setY(0);
+            if (direction.lengthSquared() > 0.0001) {
+                direction.normalize();
+            } else {
+                direction = new Vector(0, 0, 1);
+            }
+        }
 
         Location boatLoc = boat.getLocation();
 
         // Check ahead for 1-block ice step-ups (staircase gliding)
-        double[] offsets = { 0.25, 0.55, 0.9 };
+        double maxProbe = Math.min(1.2, Math.max(0.4, speed + 0.2));
+        double[] offsets = { 0.25, 0.55, maxProbe };
         boolean isClimbing = false;
 
         for (double offset : offsets) {
@@ -283,22 +301,35 @@ public class RaceListener implements Listener {
 
                 // 1-block ice step up (diffY between 0.05 and 1.5)
                 if (diffY > 0.05 && diffY <= 1.5) {
-                    if (arena != null) {
-                        arena.markTeleportGrace(p.getUniqueId());
+                    double forwardSpeed = Math.max(speed, boatMomentum.getOrDefault(boat.getUniqueId(), 0.8));
+                    int stuckCount = climbStuckTicks.getOrDefault(boat.getUniqueId(), 0) + 1;
+
+                    if (stuckCount >= 4) {
+                        // Failsafe: if velocity impulse didn't clear the step after 4 ticks, snap onto the step
+                        climbStuckTicks.remove(boat.getUniqueId());
+                        if (arena != null) {
+                            arena.markTeleportGrace(p.getUniqueId());
+                        }
+                        Location stepLoc = boatLoc.clone().add(direction.clone().multiply(0.65));
+                        stepLoc.setY(wallBlock.getY() + 1.0);
+                        stepLoc.setYaw(boatLoc.getYaw());
+                        stepLoc.setPitch(boatLoc.getPitch());
+                        boat.teleport(stepLoc);
+                        boat.setVelocity(direction.clone().multiply(forwardSpeed).setY(0.0));
+                    } else {
+                        climbStuckTicks.put(boat.getUniqueId(), stuckCount);
+                        // Smooth vertical impulse: glide up like sprinting without camera jitter
+                        boat.setVelocity(new Vector(direction.getX() * forwardSpeed, 0.42, direction.getZ() * forwardSpeed));
                     }
 
-                    Location stepLoc = boatLoc.clone().add(direction.clone().multiply(0.65));
-                    stepLoc.setY(wallBlock.getY() + 1.0);
-                    stepLoc.setYaw(boatLoc.getYaw());
-                    stepLoc.setPitch(boatLoc.getPitch());
-                    boat.teleport(stepLoc);
-
-                    double forwardSpeed = Math.max(speed, boatMomentum.getOrDefault(boat.getUniqueId(), 0.9));
-                    boat.setVelocity(direction.clone().multiply(forwardSpeed).setY(0.0));
                     isClimbing = true;
                     break;
                 }
             }
+        }
+
+        if (!isClimbing) {
+            climbStuckTicks.remove(boat.getUniqueId());
         }
 
         // Zero-Collision Assist for Racing Boats (No Teleports, No Leapfrog)
@@ -334,6 +365,10 @@ public class RaceListener implements Listener {
         if (boat.getPassengers().isEmpty() || !(boat.getPassengers().get(0) instanceof Player p))
             return;
 
+        RaceArena arena = plugin.getPlayerArena(p.getUniqueId());
+        if (arena == null || arena.getState() != RaceState.ACTIVE || !plugin.isRaceBoat(boat))
+            return;
+
         Block block = e.getBlock();
         // Restrict collision climbing strictly to ICE block types
         if (!Utils.isIceBlock(block.getType()))
@@ -356,19 +391,9 @@ public class RaceListener implements Listener {
                     dir = new Vector(0, 0, 1);
                 }
 
-                RaceArena arena = plugin.getPlayerArena(p.getUniqueId());
-                if (arena != null) {
-                    arena.markTeleportGrace(p.getUniqueId());
-                }
-
-                Location stepLoc = boat.getLocation().clone().add(dir.clone().multiply(0.65));
-                stepLoc.setY(block.getY() + 1.0);
-                stepLoc.setYaw(boat.getLocation().getYaw());
-                stepLoc.setPitch(boat.getLocation().getPitch());
-                boat.teleport(stepLoc);
-
-                double forwardSpeed = Math.max(0.9, boatMomentum.getOrDefault(boat.getUniqueId(), 1.0));
-                boat.setVelocity(dir.multiply(forwardSpeed).setY(0.0));
+                double forwardSpeed = Math.max(0.7, boatMomentum.getOrDefault(boat.getUniqueId(), 0.9));
+                // Smooth vertical impulse on impact
+                boat.setVelocity(new Vector(dir.getX() * forwardSpeed, 0.42, dir.getZ() * forwardSpeed));
             }
         }
     }
@@ -419,6 +444,10 @@ public class RaceListener implements Listener {
 
     @EventHandler
     public void onDismount(EntityDismountEvent e) {
+        if (e.getDismounted() instanceof Boat boat) {
+            boatMomentum.remove(boat.getUniqueId());
+            climbStuckTicks.remove(boat.getUniqueId());
+        }
         if (!(e.getEntity() instanceof Player p))
             return;
         if (!(e.getDismounted() instanceof Boat))
@@ -466,7 +495,12 @@ public class RaceListener implements Listener {
         plugin.activeVisualizers.remove(p.getUniqueId());
         plugin.inputMode.remove(p.getUniqueId());
         plugin.openBoatUtilsPlayers.remove(p.getUniqueId());
+        if (p.getVehicle() instanceof Boat b) {
+            boatMomentum.remove(b.getUniqueId());
+            climbStuckTicks.remove(b.getUniqueId());
+        }
         boatMomentum.remove(p.getUniqueId());
+        climbStuckTicks.remove(p.getUniqueId());
     }
 
     @EventHandler
