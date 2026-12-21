@@ -22,6 +22,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.vehicle.VehicleBlockCollisionEvent;
 import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
+import org.bukkit.event.vehicle.VehicleExitEvent;
 import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
@@ -442,23 +443,40 @@ public class RaceListener implements Listener {
         }
     }
 
-    @EventHandler
-    public void onDismount(EntityDismountEvent e) {
-        if (e.getDismounted() instanceof Boat boat) {
-            boatMomentum.remove(boat.getUniqueId());
-            climbStuckTicks.remove(boat.getUniqueId());
-        }
-        if (!(e.getEntity() instanceof Player p))
-            return;
-        if (!(e.getDismounted() instanceof Boat))
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onVehicleExit(VehicleExitEvent e) {
+        if (!(e.getVehicle() instanceof Boat boat) || !(e.getExited() instanceof Player p))
             return;
 
         RaceArena arena = plugin.getPlayerArena(p.getUniqueId());
-        if (arena == null)
-            return;
-        if ((arena.getState() == RaceState.ACTIVE || arena.getState() == RaceState.STARTING) && !arena.isSpectator(p.getUniqueId())) {
+        if (arena != null
+                && (arena.getState() == RaceState.ACTIVE || arena.getState() == RaceState.STARTING)
+                && !arena.isSpectator(p.getUniqueId())
+                && arena.getPlayerBoat(p.getUniqueId()) == boat
+                && boat.isValid() && !boat.isDead()) {
             e.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onDismount(EntityDismountEvent e) {
+        if (!(e.getDismounted() instanceof Boat boat))
+            return;
+
+        if (e.getEntity() instanceof Player p) {
+            RaceArena arena = plugin.getPlayerArena(p.getUniqueId());
+            if (arena != null
+                    && (arena.getState() == RaceState.ACTIVE || arena.getState() == RaceState.STARTING)
+                    && !arena.isSpectator(p.getUniqueId())
+                    && arena.getPlayerBoat(p.getUniqueId()) == boat
+                    && boat.isValid() && !boat.isDead()) {
+                e.setCancelled(true);
+                return;
+            }
+        }
+
+        boatMomentum.remove(boat.getUniqueId());
+        climbStuckTicks.remove(boat.getUniqueId());
     }
 
     @EventHandler

@@ -387,12 +387,11 @@ public class IceBoatRacing extends JavaPlugin {
             }
         }
 
-        if (winner == null || !arenas.containsKey(winner)) {
+        RaceArena winningArena = (winner != null) ? getArena(winner) : null;
+        if (winningArena == null) {
             Bukkit.broadcast(Component.text("Voting ended. No arenas available.", NamedTextColor.RED));
             return;
         }
-
-        RaceArena winningArena = arenas.get(winner);
         Bukkit.broadcast(Component.text("---------------------------------------", NamedTextColor.GREEN));
         Bukkit.broadcast(Component.text(" 🏆 Voting Finished!", NamedTextColor.GOLD));
         Bukkit.broadcast(Component.text(" Next Map: " + winningArena.getName(), NamedTextColor.AQUA));
@@ -419,7 +418,7 @@ public class IceBoatRacing extends JavaPlugin {
     public int getVoteCount(String arenaName) {
         int count = 0;
         for (String s : playerVotes.values()) {
-            if (s.equals(arenaName))
+            if (s.equalsIgnoreCase(arenaName))
                 count++;
         }
         return count;
@@ -550,11 +549,13 @@ public class IceBoatRacing extends JavaPlugin {
 
     public RaceArena getPlayerArena(UUID uuid) {
         String name = playerArenaMap.get(uuid);
-        return (name != null) ? arenas.get(name) : null;
+        return (name != null) ? getArena(name) : null;
     }
 
     public void setPlayerArena(UUID uuid, String arenaName) {
-        playerArenaMap.put(uuid, arenaName);
+        if (arenaName != null) {
+            playerArenaMap.put(uuid, arenaName.toLowerCase());
+        }
     }
 
     public void removePlayerFromArenaMap(UUID uuid) {

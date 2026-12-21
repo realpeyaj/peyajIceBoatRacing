@@ -1250,8 +1250,9 @@ public class RaceArena {
         Location loc = (idx == 0) ? (!spawns.isEmpty() ? spawns.getFirst() : lobby) : checkpoints.get(idx - 1);
         if (loc == null)
             return;
-        if (playerBoats.containsKey(p.getUniqueId()))
-            playerBoats.get(p.getUniqueId()).remove();
+        Boat oldBoat = playerBoats.remove(p.getUniqueId());
+        if (oldBoat != null)
+            oldBoat.remove();
         markTeleportGrace(p.getUniqueId());
         p.teleport(loc);
         p.playSound(p.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 1f);
