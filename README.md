@@ -1,19 +1,19 @@
 <div align="center">
-
-<img src="assets/logo.png" alt="IceBoatRacing" width="92">
-
-# IceBoatRacing
-
-**Competitive multi-arena ice boat racing for Paper 1.21.x - 26.4.**
-
-[![Modrinth Downloads](https://img.shields.io/modrinth/dt/iceboatracing?style=flat-square&label=downloads&color=35e8d9&labelColor=111113)](https://modrinth.com/plugin/iceboatracing)
-[![Modrinth Version](https://img.shields.io/modrinth/v/iceboatracing?style=flat-square&label=version&color=35e8d9&labelColor=111113)](https://modrinth.com/plugin/iceboatracing)
-[![Paper](https://img.shields.io/badge/paper-1.21.x--26.4-35e8d9?style=flat-square&labelColor=111113)](https://papermc.io)
-[![License](https://img.shields.io/badge/license-GPLv3-35e8d9?style=flat-square&labelColor=111113)](LICENSE)
-[![Discord](https://img.shields.io/badge/discord-support-35e8d9?style=flat-square&labelColor=111113)](https://discord.gg/hZAaKgrHAW)
-
-[Modrinth](https://modrinth.com/plugin/iceboatracing) · [Discord](https://discord.gg/hZAaKgrHAW) · [Issues](https://github.com/realpeyaj/peyajIceBoatRacing/issues)
-
+  <img src="https://raw.githubusercontent.com/realpeyaj/peyajIceBoatRacing/main/assets/logo.png" alt="IceBoatRacing" width="88" />
+  <h1>IceBoatRacing</h1>
+  <p><strong>Competitive multi-arena ice boat racing for Paper 1.21.x - 26.4.</strong></p>
+  <p>
+    <a href="https://modrinth.com/plugin/iceboatracing"><img src="https://img.shields.io/modrinth/dt/iceboatracing?style=flat-square&label=downloads&color=35e8d9&labelColor=111113" alt="Downloads" /></a>
+    <a href="https://modrinth.com/plugin/iceboatracing"><img src="https://img.shields.io/modrinth/v/iceboatracing?style=flat-square&label=version&color=35e8d9&labelColor=111113" alt="Version" /></a>
+    <a href="https://papermc.io"><img src="https://img.shields.io/badge/paper-1.21.x--26.4-35e8d9?style=flat-square&labelColor=111113" alt="Paper" /></a>
+    <a href="https://github.com/realpeyaj/peyajIceBoatRacing/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-35e8d9?style=flat-square&labelColor=111113" alt="License" /></a>
+    <a href="https://discord.gg/hZAaKgrHAW"><img src="https://img.shields.io/badge/discord-support-35e8d9?style=flat-square&labelColor=111113" alt="Discord" /></a>
+  </p>
+  <p>
+    <a href="https://modrinth.com/plugin/iceboatracing">Modrinth</a> ·
+    <a href="https://discord.gg/hZAaKgrHAW">Discord</a> ·
+    <a href="https://github.com/realpeyaj/peyajIceBoatRacing/issues">Issues</a>
+  </p>
 </div>
 
 ---
@@ -118,5 +118,5 @@ A standalone racing plugin built for high-speed ice tracks. No ProtocolLib, no D
 ---
 
 <div align="center">
-<sub>Built by <b>peyaj</b> · Licensed under <a href="LICENSE">GNU GPL v3</a></sub>
+  <sub>Built by <b>peyaj</b> · Licensed under <a href="https://github.com/realpeyaj/peyajIceBoatRacing/blob/main/LICENSE">GNU GPL v3</a></sub>
 </div>
