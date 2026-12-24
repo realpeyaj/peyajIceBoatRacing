@@ -43,6 +43,68 @@
   </tr>
 </table>
 
+<details>
+<summary><strong>Quick Setup (Paper / Purpur)</strong></summary>
+
+<br />
+
+**Installation**
+1. Place `IceBoatRacing.jar` in your `plugins/` folder (Paper or Purpur `1.21.x–26.4`; Java 21+, Java 25 for `26.4`).
+2. Restart the server (do not use `/reload`).
+3. No dependencies required — PacketEvents and TextDisplay holograms are built in. *(Optional: PlaceholderAPI, OpenBoatUtils)*
+
+**Creating Your First Arena**
+1. Run `/iceboat` to open the Admin Panel (or `/race admin wand`) and create an arena.
+2. Use the setup wand with live particle previews to set the **Lobby**, **Spawns**, **Checkpoints**, **Finish Box**, and **Leaderboard Hologram**.
+3. Pick Sprint, Lap, or Elimination mode inside the editor menu and adjust cages, trails, rewards, or Discord webhooks in `config.yml`.
+
+*Custom boat physics only apply during active race matches — boats outside races stay 100% vanilla.*
+
+</details>
+
+<details>
+<summary><strong>Commands</strong></summary>
+
+<br />
+
+| Command | Description | Access |
+| :--- | :--- | :--- |
+| `/iceboat` | Open main racing and admin GUI menu | Player |
+| `/race join <arena>` | Join an arena | Player |
+| `/race leave` | Leave current race (`/racequit`) | Player |
+| `/checkpoint` | Respawn at your last checkpoint (`/cp`, `/stuck`) | Player |
+| `/race vote` | Open the map voting GUI | Player |
+| `/race party <create\|invite\|accept\|leave>` | Create and manage a race party | Player |
+| `/race replay <list\|watch\|stop>` | Browse and watch completed race replays | Player |
+| `/race admin wand` | Get the visual particle arena setup wand | Admin |
+| `/race admin startvote` | Start a server-wide map voting round | Admin |
+| `/race admin reload` | Reload `config.yml`, messages, and arenas | Admin |
+| `/race <start\|stop> <arena>` | Force start or stop a race | Admin |
+
+</details>
+
+<details>
+<summary><strong>PlaceholderAPI &amp; Trails</strong></summary>
+
+<br />
+
+| Placeholder | Output |
+| :--- | :--- |
+| `%iceboat_wins%` / `%iceboat_races%` / `%iceboat_winrate%` | Wins, races played, win percentage |
+| `%iceboat_title%` / `%iceboat_current_arena%` / `%iceboat_in_race%` | Rank title, active arena, `Yes`/`No` |
+| `%iceboat_total_arenas%` | Total configured arenas |
+| `%iceboat_best_time_<arena>%` | Personal best (`M:SS.ms`) |
+| `%iceboat_best_time_clock_<arena>%` | Fixed-width personal best (`MM:SS.ms`) for holograms |
+| `%iceboat_best_time_raw_<arena>%` | Raw milliseconds for ajLeaderboards (`reverse-sort: true`) |
+| `%iceboat_best_time_seconds_<arena>%` | Personal best in decimal seconds |
+| `%iceboat_arena_record_<arena>%` | Track record (`_clock_`, `_raw_`, `_seconds_`, `_holder_`) |
+
+**Trail Permissions** (`race.trail.*` grants all): `flame`, `hearts`, `notes`, `sparks`, `magic`, `ender`, `rainbow`, `soulfire`, `water`, `snow`, `cherry`, `electric`, `sculk`, `honey`, `lava` (prefix with `race.trail.`).
+
+</details>
+
+<br />
+
 <p align="center">
   <a href="https://modrinth.com/plugin/iceboatracing"><img src="https://img.shields.io/modrinth/dt/iceboatracing?style=for-the-badge&label=Downloads&color=35e8d9&labelColor=111818" alt="Modrinth Downloads" /></a>
   &nbsp;
